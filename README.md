@@ -20,7 +20,7 @@
 ## Documentation & Live Demo
 
 - **[Hugging Face Model Hub (`daoud88/MicroSQL-LLM`)](https://huggingface.co/daoud88/MicroSQL-LLM)** — Published model card, `Q8_0` GGUF v3 weights (`ollama run hf.co/daoud88/MicroSQL-LLM`), INT8 `.npz` weights, frozen held-out eval set, and `MicroSQLClient.from_hub("daoud88/MicroSQL-LLM")` download target.
-- **[Interactive Demo Space (Hugging Face)](https://huggingface.co/spaces/daoud88/microsql-lm-demo)** — Try `MicroSQL-LM-4.0M-INT8-v2` live in the browser on CPU Basic across Oracle, Teradata, MSSQL, MySQL, and SQLite (Gradio source in [`deploy/hf_space/`](deploy/hf_space/)).
+- **[Interactive Demo Space (Hugging Face)](https://huggingface.co/spaces/daoud88/microsql-lm-demo)** — In-Browser Pyodide Pure-NumPy Static Space (zero install) running `MicroSQL-LM-4.0M-INT8-v2` across Oracle, Teradata, MSSQL, MySQL, and SQLite (source + local Gradio `app.py` in [`deploy/hf_space/`](deploy/hf_space/)).
 - **[Usage Guide: Ollama, LM Studio, Python SDK & OpenAI `/v1` Server](docs/USAGE_AND_OLLAMA_LMSTUDIO_GUIDE.md)** — Complete step-by-step instructions, dialect Modelfiles, LM Studio presets, control-token reference, and Node.js / LangChain / LlamaIndex integration.
 - **[Comprehensive Training Log & Benchmark Report](docs/TRAINING_LOG_REPORT.md)** — 3-stage progression (`0.87M -> 4.0M v1 -> 4.0M v2`), 7 Hugging Face dataset sources & SHA-256 zero-leakage audit, Cycle 1–4 / Epoch 1–14 logs, quantization parity, and qualitative SQL probes.
 - **[Licensing & Enterprise Support](COMMERCIAL_LICENSE.md)** — Permissive Apache-2.0 license summary and optional enterprise support contact.

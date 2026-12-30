@@ -123,6 +123,9 @@ def test_standalone_canonical_hub_naming_and_from_hub_default(monkeypatch) -> No
         "micro_llm/sdk.py",
         "docs/TRAINING_LOG_REPORT.md",
         "deploy/hf_space/README.md",
+        "deploy/hf_space/index.html",
+        "deploy/hf_space/worker.js",
+        "deploy/hf_space/space_runner.py",
         "deploy/hf_space/app.py",
     ):
         text = (REPO_ROOT / rel).read_text(encoding="utf-8")
