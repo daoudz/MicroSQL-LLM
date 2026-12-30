@@ -1,31 +1,40 @@
 # MicroSQL-LLM (`MicroSQL-LM-4.0M-INT8-v2`)
 
-**Ultra-compact 4.0M-parameter multi-dialect SQL language model** trained for **Oracle**, **Teradata**, **Microsoft SQL Server (MSSQL / T-SQL)**, **MySQL**, and **SQLite** — ready for **Ollama**, **LM Studio**, **pure-NumPy Python embedding** (zero PyTorch), and **OpenAI-compatible `/v1` API** serving.
+**Ultra-compact 4.0M-parameter multi-dialect SQL language model trained from scratch** for **Oracle**, **Teradata**, **Microsoft SQL Server (MSSQL / T-SQL)**, **MySQL**, and **SQLite** — ready for **Ollama**, **LM Studio**, **pure-NumPy Python embedding** (zero PyTorch), and **OpenAI-compatible `/v1` API** serving.
 
 [![Parameters](https://img.shields.io/badge/parameters-4.0M%20(4%2C005%2C136)-blue)](#model-summary--benchmarks)
 [![NPZ](https://img.shields.io/badge/INT8%20.npz-3.61%20MB-success)](models/micro_sql_llm.npz)
 [![GGUF](https://img.shields.io/badge/GGUF%20v3%20Q8__0-4.12%20MB-success)](models/micro_sql_llm.gguf)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-daoud88%2FMicroSQL--LLM-yellow)](https://huggingface.co/daoud88/MicroSQL-LLM)
+[![Demo Space](https://img.shields.io/badge/Hugging%20Face-Demo%20Space-yellow)](https://huggingface.co/spaces/daoud88/microsql-lm-demo)
 [![Ollama](https://img.shields.io/badge/Ollama-verified%200.23.0-informational)](#quick-start-ollama)
-[![License](https://img.shields.io/badge/license-GPLv3%20(Non--Free%20for%20Commercial%20Use)-red)](COMMERCIAL_LICENSE.md)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+> **Naming:** The repository is **`MicroSQL-LLM`** ([`daoudz/MicroSQL-LLM`](https://github.com/daoudz/MicroSQL-LLM) on GitHub, [`daoud88/MicroSQL-LLM`](https://huggingface.co/daoud88/MicroSQL-LLM) on Hugging Face Hub) and the checkpoint is **`MicroSQL-LM`** (`MicroSQL-LM-4.0M-INT8-v2`, kept unchanged to match the GGUF metadata and citation).
 
 > [!TIP]
 > **Parent Enterprise SQL IDE:** Looking for the full multi-tab SQL editor, autonomous verification agent, connection pool, Fernet vault, and 12-table sandbox DB? Visit **[github.com/daoudz/SQL-Studio](https://github.com/daoudz/SQL-Studio)**. This repository is the standalone model & runtime sub-project for focused model development and easy integration into any tool.
 
 ---
 
-## Documentation
+## Documentation & Live Demo
 
+- **[Hugging Face Model Hub (`daoud88/MicroSQL-LLM`)](https://huggingface.co/daoud88/MicroSQL-LLM)** — Published model card, `Q8_0` GGUF v3 weights (`ollama run hf.co/daoud88/MicroSQL-LLM`), INT8 `.npz` weights, frozen held-out eval set, and `MicroSQLClient.from_hub("daoud88/MicroSQL-LLM")` download target.
+- **[Interactive Demo Space (Hugging Face)](https://huggingface.co/spaces/daoud88/microsql-lm-demo)** — Try `MicroSQL-LM-4.0M-INT8-v2` live in the browser on CPU Basic across Oracle, Teradata, MSSQL, MySQL, and SQLite (Gradio source in [`deploy/hf_space/`](deploy/hf_space/)).
 - **[Usage Guide: Ollama, LM Studio, Python SDK & OpenAI `/v1` Server](docs/USAGE_AND_OLLAMA_LMSTUDIO_GUIDE.md)** — Complete step-by-step instructions, dialect Modelfiles, LM Studio presets, control-token reference, and Node.js / LangChain / LlamaIndex integration.
 - **[Comprehensive Training Log & Benchmark Report](docs/TRAINING_LOG_REPORT.md)** — 3-stage progression (`0.87M -> 4.0M v1 -> 4.0M v2`), 7 Hugging Face dataset sources & SHA-256 zero-leakage audit, Cycle 1–4 / Epoch 1–14 logs, quantization parity, and qualitative SQL probes.
-- **[Commercial License Notice](COMMERCIAL_LICENSE.md)** — Free under GPLv3 for non-commercial use; separate paid commercial license required for business/enterprise production use.
+- **[Licensing & Enterprise Support](COMMERCIAL_LICENSE.md)** — Permissive Apache-2.0 license summary and optional enterprise support contact.
 
 ---
 
 ## Model Summary & Benchmarks
 
+- **Trained from Scratch**: There is **no base model** and **no fine-tuned checkpoint** behind `MicroSQL-LM-4.0M-INT8-v2` — all `4,005,136` parameters, the custom `2,560`-token SQL trie tokenizer, and the 3 multi-task heads were initialized randomly and trained end-to-end.
+- **Intended Use**: Offline SQL drafting, explanation, review, and dialect translation inside an IDE, CLI, or embedded tool; air-gapped and CPU-only environments; a drafting aid whose output is validated before it runs.
+- **Out of Scope**: No execution guarantees, `256`-token context window, single- and few-table queries only, no DDL/DCL, English only, and not a substitute for a full-size model on complex enterprise schemas.
+- **Training Hardware & Wall-Clock Time**: `AMD Ryzen 7 5800H CPU (CPU-only PyTorch, ~29 GB RAM)` — **`5,584.45s (~93.1 min)`** across **4 cycles / 14 cumulative epochs** (`115,000` cumulative training samples; `1,987.42s` Cycle 1 + `3,597.03s` Cycles 2–4).
 - **Architecture**: 6-layer Llama-style decoder-only micro-transformer (`RMSNorm`, `RoPE`, Grouped-Query Attention `8Q/2KV`, `SwiGLU`, tied embeddings, `vocab=2,560`, `d_model=256`, `d_ff=512`, `max_seq_len=256`) + 3 multi-task heads (`dialect_head`, 10-rule `issue_head`, `validity_head`).
 - **Training Data**: **7 public Hugging Face SQL repositories** (`276,346` raw -> `180,233` unique AST-validated rows: `train=148,767`, `val=13,224`, `heldout_test=18,242`; **0** SQL-hash & **0** schema-fingerprint leakage verified in [`data/hf_cache/dataset_manifest.json`](data/hf_cache/dataset_manifest.json)).
-- **Training Cycles**: **4 cycles / 14 cumulative epochs** (`115,000` cumulative training samples).
 
 | Metric (Frozen Zero-Leakage Held-Out Eval) | `0.87M` Baseline | `4.0M` v1 | `4.0M` v2 (Final) |
 | :--- | ---: | ---: | ---: |
@@ -35,20 +44,91 @@
 | Completion Loss | 12.4671 | 0.6996 | **0.5274** (-24.6% vs v1) |
 | Completion Perplexity | 259,657.898 | 2.013 | **1.694** (-0.319 vs v1) |
 | Completion Token Accuracy | 6.03% | 84.24% | **87.37%** (+3.13 pp vs v1) |
-| AST + Schema Pass Rate | 0.00% | 90.00% | **91.33%** (+1.33 pp vs v1) |
-| Basic SQL Pass Rate | 0.00% | 95.41% | **94.90%** (-0.51 pp vs v1) |
-| Raw-SQL Dialect Accuracy (5 dialects) | 100.00% | 100.00% | **100.00%** |
-| Raw-SQL Anti-Pattern F1 (10 rules) | 100.00% | 100.00% | **100.00%** |
-| SQL Validity Accuracy / Macro-F1 | N/A | 98.70% | **99.50%** (+0.80 pp vs v1) |
+| Parses & Matches Schema (not execution accuracy) | 0.00% | 90.00% | **91.33%** (+1.33 pp vs v1) |
+| Basic Parses & Matches Schema (not execution accuracy) | 0.00% | 95.41% | **94.90%** (-0.51 pp vs v1) |
 | FP32-vs-INT8 Cosine Similarity | N/A | 0.99982 | **0.99988** (Top-1 match: `true`) |
 | Pure-NumPy CPU Latency (Analyze / Generate) | 4.39 / 27.68 ms | 7.91 / 166.07 ms | **8.06 / 162.60 ms** |
+
+*Checkpoint release note: `MicroSQL-LM-4.0M-INT8` (`v1`) was an intermediate checkpoint that was never released; its metrics are kept in [`models/training_metrics.json`](models/training_metrics.json) and [`models/baseline_v1_4m_eval.json`](models/baseline_v1_4m_eval.json).*
+
+*Definition: **Parses & Matches Schema (not execution accuracy)** checks only whether the output parses, passes the schema validator, and names a table that exists in the provided schema — not semantic correctness or execution equivalence. **Basic Parses & Matches Schema (not execution accuracy)** uses the same check restricted to `complexity == "basic"` (`basic SQL`).*
+
+### Auxiliary Classification & Validation Heads (`1,500` Held-Out Samples)
+
+The two `100.00%` scores below measure **5-way dialect classification** and **10-label anti-pattern detection** over the `1,500`-sample held-out classification/validation set (`500` raw-SQL dialect/anti-pattern samples + `1,000` validity samples) — keyword-separable classification tasks, not SQL generation quality (the `0.87M` baseline also hits `100.00%` on both despite `0.00%` generation pass rate):
+
+| Model / Baseline | Raw-SQL Dialect Accuracy (5-way) | Raw-SQL Anti-Pattern Micro-F1 (10 labels) | SQL Validity Accuracy / Macro-F1 (binary) |
+| :--- | ---: | ---: | ---: |
+| *Majority-Class Baseline (Floor)* | *20.00%* | *0.00% F1* *(91.80% neg-class label acc)* | *50.00% / 33.33%* |
+| `0.87M` Baseline | 100.00% | 100.00% | N/A |
+| `4.0M` v1 | 100.00% | 100.00% | 98.70% / 98.70% |
+| **`4.0M` v2 (Final)** | **100.00%** | **100.00%** | **99.50% / 99.50%** |
+
+### Execution Accuracy (SQLite, Deduplicated vs. Training Manifest)
+
+Evaluated in pure-neural mode (`MicroSQLInferenceEngine`, greedy `temperature=0.0`, `max_new_tokens=96`) via [`micro_llm/execution_eval.py`](micro_llm/execution_eval.py). Both benchmarks were deduplicated against [`data/hf_cache/dataset_manifest.json`](data/hf_cache/dataset_manifest.json) by normalized SQL hash and question hash (`0` rows dropped on both). **Spider 1.0 dev is intentionally excluded**: `dataset_manifest.json` lists `richardr1126/spider-context-validation` (`1,034` rows = Spider 1.0 dev reformatted), so Spider dev is training data here and would be contaminated.
+
+| Dataset | Dropped vs. Manifest | N (after dedupe) | Valid-Execution Rate | Execution Match |
+| :--- | ---: | ---: | ---: | ---: |
+| `birdsql/bird_mini_dev` *(BIRD dev, disjoint from BIRD train)* | 0 | 500 | **9.80%** (`49/500`) | **0.00%** (`0/500`) |
+| `KaggleDBQA` *(unseen source — zero-shot generalization)* | 0 | 185 | **13.51%** (`25/185`) | **0.00%** (`0/185`) |
+
+*Definitions: **Valid-execution rate** — generated SQL ran without error against the shipped SQLite file. **Execution match** — predicted and gold result sets are equal as multisets, compared order-sensitively only when the gold query has a top-level `ORDER BY`.*
+
+```bash
+# Optional on a fresh clone: hydrate data/hf_cache/ first for full manifest deduplication (install pyarrow for raw .parquet files)
+python -m micro_llm.public_datasets --cache-dir data/hf_cache
+python -m micro_llm.execution_eval --dataset birdsql/bird_mini_dev --model-dir models --limit 500
+python -m micro_llm.execution_eval --dataset kaggledbqa --model-dir models
+```
+
+### Reproduce These Numbers (Torch-Free Pure-NumPy Eval)
+
+Reproduce the exact frozen held-out benchmark numbers from [`data/hf_cache/frozen_eval.json`](data/hf_cache/frozen_eval.json) in a clean environment with **only `numpy` and `huggingface_hub`** (no PyTorch, no FastAPI):
+
+```bash
+python -m venv /tmp/v && source /tmp/v/bin/activate
+pip install numpy huggingface_hub
+python -m micro_llm.evaluate --bench data/hf_cache/frozen_eval.json --model-dir models
+```
+*(Pass `--limit N`, e.g. `--limit 20`, for a quick smoke check across both splits.)*
+
+Expected output *(exact same JSON keys and deterministic metric values as [`models/training_metrics.json`](models/training_metrics.json) `heldout_benchmark`; CPU latencies vary by host)*:
+```json
+{
+  "model_name": "MicroSQL-LM-4.0M-INT8-v2",
+  "parameters": 4005136,
+  "quantized_disk_bytes": 3782960,
+  "generate_eval_count": 300,
+  "classify_validate_eval_count": 1500,
+  "generate_completion_loss": 0.5274,
+  "generate_completion_perplexity": 1.694,
+  "generate_completion_token_accuracy": 0.8737,
+  "Parses & Matches Schema (not execution accuracy)": 0.9133,
+  "Basic Parses & Matches Schema (not execution accuracy)": 0.949,
+  "generate_ast_schema_pass_rate": 0.9133,
+  "generate_basic_sql_pass_rate": 0.949,
+  "raw_dialect_accuracy": 1.0,
+  "raw_issue_f1": 1.0,
+  "validity_head_present": true,
+  "validity_accuracy": 0.995,
+  "validity_f1": 0.995,
+  "raw_validity_accuracy": 0.994,
+  "conditioned_validate_accuracy": 0.996,
+  "avg_analyze_latency_ms": 8.06,
+  "avg_generate_latency_ms": 162.6
+}
+```
 
 ---
 
 ## Quick Start: Ollama
 
 ```bash
-# Default MSSQL Modelfile (from repository root)
+# Direct from Hugging Face Hub
+ollama run hf.co/daoud88/MicroSQL-LLM "top 5 completed orders in 2025"
+
+# Or build local Modelfiles from repository root
 ollama create microsql-lm -f Modelfile
 ollama run microsql-lm "top 5 completed orders in 2025"
 
@@ -95,6 +175,8 @@ from micro_llm import MicroSQLClient
 # mode="hybrid" (default) combines neural heads with deterministic SQL AST engine;
 # mode="neural" runs only the pure-NumPy Transformer weights.
 client = MicroSQLClient.from_pretrained("models", mode="hybrid")
+# Or download directly from Hugging Face Hub:
+# client = MicroSQLClient.from_hub("daoud88/MicroSQL-LLM", mode="hybrid")
 
 res = client.generate(
     prompt="Show top 5 completed orders by total_amount descending",
@@ -165,9 +247,8 @@ python -m micro_llm.export_gguf
 
 ---
 
-## License — GPLv3 (Non-Free for Commercial Use)
+## License — Apache-2.0
 
-Copyright (c) 2026 **daoudz** ([https://github.com/daoudz](https://github.com/daoudz)). All rights reserved.
+Copyright 2026 **daoudz** ([https://github.com/daoudz](https://github.com/daoudz)).
 
-- **Non-Commercial Use (Free):** Licensed under the **GNU General Public License v3.0 (GPLv3)** for personal, educational, academic research, and non-commercial open-source development — see [`LICENSE`](LICENSE).
-- **Commercial Use (Non-Free):** Commercial, corporate, internal enterprise production, SaaS/hosted offerings, bundling inside proprietary products, paid consulting deliverables, or revenue-generating use requires a **separate paid Commercial License** — see [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md).
+Licensed under the **Apache License, Version 2.0** for both source code and trained `MicroSQL-LM` model weights (`.npz`, `.gguf`). Commercial, proprietary, SaaS, academic, and open-source use are permitted under the terms of [`LICENSE`](LICENSE). For optional custom dialect fine-tuning or enterprise support, see [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md).

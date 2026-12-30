@@ -98,3 +98,33 @@ def test_gguf_modelfiles_and_lmstudio_preset() -> None:
     assert preset["context_length"] == cfg.max_seq_len
     assert "<|eos|>" in preset["stop_strings"]
     assert "<|pad|>" in preset["stop_strings"]
+
+
+def test_standalone_canonical_hub_naming_and_from_hub_default(monkeypatch) -> None:
+    import types
+
+    captured: dict[str, object] = {}
+
+    def _fake_snapshot_download(**kwargs: object) -> str:
+        captured.update(kwargs)
+        return str(MODELS_DIR)
+
+    fake_hf = types.ModuleType("huggingface_hub")
+    fake_hf.snapshot_download = _fake_snapshot_download  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "huggingface_hub", fake_hf)
+
+    client = MicroSQLClient.from_hub(mode="neural")
+    assert captured["repo_id"] == "daoud88/MicroSQL-LLM"
+    assert client.model_info()["model_name"] == "MicroSQL-LM-4.0M-INT8-v2"
+
+    for rel in (
+        "README.md",
+        "pyproject.toml",
+        "micro_llm/sdk.py",
+        "docs/TRAINING_LOG_REPORT.md",
+        "deploy/hf_space/README.md",
+        "deploy/hf_space/app.py",
+    ):
+        text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+        assert "MicroSQl-LLM" not in text, f"Legacy typo found in {rel}"
+    assert "https://huggingface.co/daoud88/MicroSQL-LLM" in (REPO_ROOT / "README.md").read_text(encoding="utf-8")
