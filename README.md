@@ -234,7 +234,14 @@ python -m pytest -v
 python -m micro_llm.export_gguf --verify-only models/micro_sql_llm.gguf
 
 # Lint
-python -m ruff check micro_llm sql_engine tests
+python -m ruff check micro_llm sql_engine evals tests
+
+# Team golden-query eval & CI regression gate
+python -m evals.runner --mode hybrid --ci-gate
+
+# Offline read-only team workflows (PR review, Oracle<->Teradata migration, slow-query explainer)
+python -m micro_llm.workflows --help
+# Or after `pip install .`: microsql-workflows --help
 
 # Refresh online datasets & continue multi-cycle training (requires PyTorch)
 pip install -r requirements-train.txt
