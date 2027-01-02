@@ -44,6 +44,7 @@ microsql-llm = "micro_llm.sdk:main"
 microsql-openai-server = "micro_llm.openai_server:main"
 microsql-export-gguf = "micro_llm.export_gguf:main"
 microsql-workflows = "micro_llm.workflows:main"
+microsql-hard-mine = "data_gen.hard_mine_job:main"
 
 [project.urls]
 Homepage = "https://github.com/daoudz/MicroSQL-LLM"
@@ -52,7 +53,7 @@ Repository = "https://github.com/daoudz/MicroSQL-LLM"
 "Parent IDE" = "https://github.com/daoudz/SQL-Studio"
 
 [tool.setuptools.packages.find]
-include = ["micro_llm*", "sql_engine*", "evals*"]
+include = ["micro_llm*", "sql_engine*", "evals*", "data_gen*"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]

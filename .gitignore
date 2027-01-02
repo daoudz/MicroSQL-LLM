@@ -30,3 +30,23 @@ data/hf_cache/*.jsonl
 # Large cached execution evaluation benchmarks & extracted SQLite databases
 # Re-download anytime via: python -m micro_llm.execution_eval
 data/eval_cache/
+
+# Generated execution-verified training datasets (reproducible via python -m data_gen.pipeline)
+data/generated/*.jsonl
+data/generated/*.db
+!data/generated/manifest.json
+!data/generated/real_manifest.json
+!data/generated/rft_manifest.json
+!data/generated/rft_manifest_v2.json
+!data/generated/cycle5_eval_comparison.json
+!data/generated/prompt11_constrained_eval.json
+!data/generated/prompt13_capacity_comparison.json
+
+# Downloaded real training caches & opt-in local hard-mining logs (never published)
+data/real_cache/
+data/hard_mining/
+
+# Cycle 5 GGUF & unshipped Prompt 13 experimental weights
+models/cycle5/micro_sql_llm.gguf
+models/cycle5_sft/
+models/exp_12m_1024/

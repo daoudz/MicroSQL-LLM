@@ -126,6 +126,24 @@ Expected output *(exact same JSON keys and deterministic metric values as [`mode
 
 ---
 
+### Phase 2: Execution-Verified Data, Cycle 5, Constrained Decoding & Hard Mining (Prompts 8–13)
+
+- **Verified data & licence manifest** ([`data/MANIFEST.md`](data/MANIFEST.md)): `20,000` original synthetic SQL rows (Apache-2.0) + `14,950` train-only real rows (`BIRD/Spider/CoSQL train`, CC BY-SA 4.0, `formula_1` excluded, raw JSONLs gitignored).
+- **Constrained decoding** (`micro_llm/constrained_decoding.py`, default ON in hybrid): pure-NumPy schema/dialect/date/balance masking (`<+20%` overhead).
+- **Hard-example mining loop** (`micro_llm/hard_mining.py`, `data_gen/hard_mine_job.py`): opt-in local logging, weekly verified conversion, `failure_class_counts` in eval output.
+- **12.6M / 1024-ctx experiment** (`DO_NOT_SHIP`): `11.23 MB` INT8 (`<25 MB`), CPU-undertrained (`PPL 15.942`); **`4.0M / 256` kept as embedded tier**.
+
+| Model / Mode | INT8 Size | `KaggleDBQA` (`N=185`, neural) | `BIRD mini-dev` (`N=500`, neural) | Fixture CI Gate (`hybrid`) |
+| :--- | ---: | :--- | :--- | :--- |
+| **`models` (`4.0M` v2)** | `3.61 MB` | valid `13.51%`, match **`0/185` (`0.00%`)** | valid `9.80%`, match `0/500` (`0.00%`) | `36/43` (`83.72%`) |
+| `models/cycle5` (`4.0M` c5, unconstrained) | `3.61 MB` | valid `18.38%`, match **`6/185` (`3.24%`)** | valid `15.00%`, match `0/500` (`0.00%`) | `37/43` (`86.05%`) |
+| **`models/cycle5` (`4.0M` c5 + constrained)** | `3.61 MB` | valid **`38.38%`**, match **`8/185` (`4.32%`)** | valid **`34.60%`**, match `0/500` (`0.00%`) | **`38/43` (`88.37%`)** |
+| `12.6M / 1024` exp (`DO_NOT_SHIP`) | `11.23 MB` | valid `20.54%`, match `1/185` (`0.54%`) | valid `11.60%`, match `0/500` (`0.00%`) | `41/43` (`95.35%`) |
+
+*(Full JSON evidence in `data/generated/`: `cycle5_eval_comparison.json`, `prompt11_constrained_eval.json`, `prompt13_capacity_comparison.json`.)*
+
+---
+
 ## Quick Start: Ollama
 
 ```bash
